@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>¿Quieres ser mi  
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffe6f0, #ffe0e6);
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  user-select: none;
+  position: relative;
+}
+
+/* Corazones que caen */
+.heart {
+  position: absolute;
+  font-size: 20px;
+  animation: fall 4s linear forwards;
+  pointer-events: none;
+}
+@keyframes fall {
+  from { transform: translateY(-10vh); opacity: 1; }
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+/* Flores decorativas */
+.flower {
+  position: absolute;
+  font-size: 25px;
+  opacity: 0.7;
+}
+
+/* Regalo */
+.gift {
+  font-size: 120px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  display: inline-block;
+  user-select: none;
+}
+
+/* Contenedor de botones y pregunta */
+#questionContainer {
+  position: absolute;
+  top: 20%;
+  width: 100%;
+  text-align: center;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 20px;
+}
+
+/* Pregunta */
+#question {
+  font-size: 2em;
+  color: #b30059;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px #fff;
+}
+
+/* Botones */
+#buttons {
+  display: flex;
+  gap: 20px;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 1.2em;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+#siBtn {
+  background-color: #ff69b4;
+  color: #fff;
+}
+#noBtn {
+  background-color: #444;
+  color: #fff;
+  position: relative;
+}
+
+#finalMessage {
+  position: absolute;
+  top: 60%;
+  width: 100%;
+  text-align: center;
+  font-size: 2em;
+  color: #d6336c;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="gift" id="regalo">🎁</div>
+
+<div id="questionContainer">
+  <div id="question">¿Quieres hacer mi San Valentín?</div>
+  <div id="buttons">
+    <button id="siBtn">Sí 💖</button>
+    <button id="noBtn">No 😡</button>
+  </div>
+</div>
+
+<div id="finalMessage"></div>
+
+<!-- Sonidos -->
+<audio id="sonidoSi" src="https://freesound.org/data/previews/512/512177_10226507-lq.mp3"></audio>
+<audio id="sonidoNo" src="https://freesound.org/data/previews/256/256113_4486188-lq.mp3"></audio>
+<audio id="sonidoFinal" src="https://freesound.org/data/previews/512/512193_10226507-lq.mp3"></audio>
+
+<script>
+const regalo = document.getElementById('regalo');
+const questionContainer = document.getElementById('questionContainer');
+const siBtn = document.getElementById('siBtn');
+const noBtn = document.getElementById('noBtn');
+const finalMessage = document.getElementById('finalMessage');
+
+const sonidoSi = document.getElementById('sonidoSi');
+const sonidoNo = document.getElementById('sonidoNo');
+const sonidoFinal = document.getElementById('sonidoFinal');
+
+let tamañoRegalo = 120; // tamaño en px
+let maxTamañoRegalo = 300; // tamaño máximo
+
+let tocadoContador = 0; // cuántas veces se tocó el regalo
+
+// Función para crear corazones que caen
+const corazones = ['💖','💝','💘','💗','💓','💞','💕'];
+function crearCorazon() {
+  const div = document.createElement('div');
+  div.className = 'heart';
+  div.innerHTML = corazones[Math.floor(Math.random() * corazones.length)];
+  div.style.left = Math.random() * 100 + 'vw';
+  div.style.fontSize = (20 + Math.random() * 20) + 'px';
+  div.style.top = '-10vh';
+  div.style.animationDuration = (3 + Math.random() * 2) + 's';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 4000);
+}
+setInterval(crearCorazon, 300);
+
+// Flores decorativas
+for (let i=0; i<6; i++) {
+  const f = document.createElement('div');
+  f.className = 'flower';
+  f.innerHTML = '🌸';
+  f.style.top = Math.random() * 90 + 'vh';
+  f.style.left = Math.random() * 90 + 'vw';
+  document.body.appendChild(f);
+}
+
+// Función para agrandar el regalo
+function agrandarRegalo() {
+  tamañoRegalo += 20;
+  if (tamañoRegalo > maxTamañoRegalo) tamañoRegalo = maxTamañoRegalo;
+  regalo.style.fontSize = tamañoRegalo + 'px';
+}
+
+// Evento para tocar el regalo
+regalo.addEventListener('click', () => {
+  agrandarRegalo();
+  tocadoContador++;
+  // Vibrar si es posible
+  if (navigator.vibrate) {
+    navigator.vibrate(100);
+  }
+  // Cuando alcance cierto tamaño, mostrar la pregunta
+  if (tamañoRegalo >= maxTamañoRegalo) {
+    // Mostrar pregunta
+    document.getElementById('questionContainer').style.display = 'flex';
+  }
+});
+
+// Función para mover botón "No" aleatoriamente
+function moverNo() {
+  const maxX = window.innerWidth - noBtn.offsetWidth;
+  const maxY = window.innerHeight - noBtn.offsetHeight;
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = Math.random() * maxX + 'px';
+  noBtn.style.top = Math.random() * maxY + 'px';
+}
+
+// Evento para "No"
+noBtn.addEventListener('mouseenter', () => {
+  moverNo();
+});
+noBtn.addEventListener('click', () => {
+  // Reproducir sonido
+  sonidoNo.currentTime = 0;
+  sonidoNo.play();
+  // Aumentar tamaño y mover
+  let scale = parseFloat(noBtn.dataset.scale) || 1;
+  scale += 0.2;
+  if (scale > 3) scale = 3; // límite
+  noBtn.dataset.scale = scale;
+  noBtn.style.transform = `scale(${scale})`;
+  moverNo();
+});
+
+// Evento para "Sí"
+siBtn.addEventListener('click', () => {
+  // Reproducir sonido
+  sonidoSi.currentTime = 0;
+  sonidoSi.play();
+  // Mostrar mensaje final
+  finalMessage.innerHTML = "¡Sabía que ibas a decir que sí! 😊<br>¡Te amo!";
+  finalMessage.style.display = 'block';
+  // Ocultar pregunta
+  document.getElementById('questionContainer').style.display = 'none';
+});
+
+// Función final
+function mostrarFinal() {
+  sonidoFinal.currentTime = 0;
+  sonidoFinal.play();
+  finalMessage.innerHTML = "¡Gracias por hacerme feliz! 🥰<br>Te amo muchísimo.";
+  finalMessage.style.display = 'block';
+}
+
+// Cuando se abre totalmente, mostrar mensaje final
+// Esto puede ajustarse según preferencia
+
+</script>
+
+</body>
+</html>
